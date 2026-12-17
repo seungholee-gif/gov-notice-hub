@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #fff; --ink: #191f28; --sub: #6b7684; --line: #e5e8eb;
+    --brand: #1b64da; --brand-soft: #e8f0fd; --new: #12b886; --warn: #f08c00; --danger: #e03131;
+    --hl: #fff3bf; --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#101215; --card:#1a1d22; --ink:#e9ecef; --sub:#8b95a1; --line:#2b3036;
+            --brand:#5b9bff; --brand-soft:#1d2a40; --hl:#5c4a00; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+         font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:1080px; margin:0 auto; padding:28px 20px 60px; }
+  header { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:20px; }
+  h1 { font-size:24px; margin:0; letter-spacing:-0.02em; }
+  .updated { color:var(--sub); font-size:13px; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:18px; }
+  .stat { background:var(--card); border-radius:var(--radius); padding:16px 18px; cursor:pointer;
+          border:1px solid transparent; transition:border-color .15s; }
+  .stat:hover { border-color:var(--line); }
+  .stat .label { color:var(--sub); font-size:13px; }
+  .stat .num { font-size:28px; font-weight:700; letter-spacing:-0.02em; font-variant-numeric:tabular-nums; }
+  .stat .num small { font-size:14px; font-weight:500; color:var(--sub); margin-left:2px; }
+  .stat.accent .num { color:var(--brand); }
+  .stat.err .num { color:var(--danger); }
+  .panel { background:var(--card); border-radius:var(--radius); padding:6px 0 4px; }
+  .tabs { display:flex; gap:4px; padding:8px 14px 0; border-bottom:1px solid var(--line); overflow-x:auto; }
+  .tab { background:none; border:0; padding:10px 12px 12px; font:inherit; font-weight:600; color:var(--sub);
+         cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; }
+  .tab[aria-selected=true] { color:var(--ink); border-bottom-color:var(--ink); }
+  .tab .c { font-weight:500; font-size:13px; margin-left:3px; color:var(--sub); }
+  .cats { display:flex; gap:6px; padding:12px 18px 0; flex-wrap:wrap; }
+  .cat { font:inherit; font-size:13px; font-weight:600; padding:6px 12px; border-radius:999px; border:1px solid var(--line);
+         background:none; color:var(--sub); cursor:pointer; }
+  .cat[aria-pressed=true] { background:var(--ink); color:var(--card); border-color:var(--ink); }
+  .cat .c { font-weight:500; margin-left:3px; opacity:.75; }
+  .catlabel { font-size:11px; color:var(--sub); margin-top:4px; text-align:center; }
+  .toolbar { display:flex; gap:8px; padding:12px 18px; flex-wrap:wrap; align-items:center; border-bottom:1px solid var(--line); }
+  .toolbar input[type=search], .toolbar select { font:inherit; font-size:14px; padding:8px 12px; border:1px solid var(--line);
+         border-radius:10px; background:var(--bg); color:var(--ink); }
+  .toolbar input[type=search] { flex:1; min-width:180px; }
+  .toolbar label { font-size:13px; color:var(--sub); display:flex; gap:5px; align-items:center; cursor:pointer; }
+  .kw { padding:10px 18px; display:flex; gap:6px; flex-wrap:wrap; align-items:center; border-bottom:1px solid var(--line); font-size:13px; }
+  .kw .chip { background:var(--brand-soft); color:var(--brand); border-radius:999px; padding:3px 6px 3px 10px; display:inline-flex; gap:4px; align-items:center; }
+  .kw .chip button { border:0; background:none; color:inherit; cursor:pointer; font-size:14px; padding:0 3px; }
+  .kw input { font:inherit; font-size:13px; border:1px dashed var(--line); background:none; color:var(--ink); border-radius:999px; padding:3px 10px; width:120px; }
+  .day { padding:14px 18px 4px; font-size:13px; font-weight:700; color:var(--sub); }
+  ul.list { list-style:none; margin:0; padding:0; }
+  .item { display:flex; gap:12px; padding:13px 18px; border-bottom:1px solid var(--line); align-items:flex-start; }
+  .item:last-child { border-bottom:0; }
+  .item:hover { background:var(--bg); }
+  .site { flex:0 0 auto; font-size:12px; font-weight:600; padding:3px 8px; border-radius:6px; margin-top:1px;
+          max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .body { flex:1; min-width:0; }
+  .title { color:var(--ink); text-decoration:none; font-weight:600; word-break:keep-all; overflow-wrap:anywhere; }
+  .title:hover { text-decoration:underline; }
+  .item.read .title { color:var(--sub); font-weight:500; }
+  mark { background:var(--hl); color:inherit; border-radius:3px; padding:0 1px; }
+  .meta { display:flex; gap:10px; flex-wrap:wrap; margin-top:3px; font-size:12.5px; color:var(--sub); font-variant-numeric:tabular-nums; }
+  .badge { font-size:11px; font-weight:700; padding:1px 6px; border-radius:5px; }
+  .b-new { background:var(--new); color:#fff; }
+  .b-d { background:var(--brand-soft); color:var(--brand); }
+  .b-d.soon { background:#fff4e6; color:var(--warn); }
+  .b-d.urgent { background:#fff5f5; color:var(--danger); }
+  .b-d.closed { background:var(--bg); color:var(--sub); }
+  @media (prefers-color-scheme: dark) { .b-d.soon { background:#3a2a10; } .b-d.urgent { background:#3a1717; } }
+  .empty { padding:48px 18px; text-align:center; color:var(--sub); }
+  .more { display:block; width:calc(100% - 36px); margin:10px 18px 14px; padding:10px; font:inherit; border:1px solid var(--line);
+          background:none; color:var(--ink); border-radius:10px; cursor:pointer; }
+  h2 { font-size:16px; margin:32px 0 10px; }
+  table.status { width:100%; border-collapse:collapse; background:var(--card); border-radius:var(--radius); overflow:hidden; font-size:13.5px; }
+  table.status th, table.status td { text-align:left; padding:10px 14px; border-bottom:1px solid var(--line); }
+  table.status th { color:var(--sub); font-weight:600; font-size:12.5px; }
+  table.status tr:last-child td { border-bottom:0; }
+  .ok, .bad { white-space:nowrap; }
+  .ok { color:var(--new); font-weight:600; } .bad { color:var(--danger); font-weight:600; }
+  .errmsg { color:var(--sub); font-size:12px; word-break:break-all; }
+  @media (max-width:720px) {
+    .stats { grid-template-columns:repeat(2,1fr); }
+    .item { flex-direction:column; gap:4px; }
+    .hide-m { display:none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>__TITLE__</h1>
+      <div class="updated" id="updated"></div>
+    </div>
+  </header>
+
+  <section class="stats" id="stats"></section>
+
+  <section class="panel">
+    <nav class="tabs" role="tablist" id="tabs"></nav>
+    <div class="cats" id="cats"></div>
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="공고명 검색 (예: 창업, R&D, 수출)">
+      <select id="siteSel"><option value="">전체 사이트</option></select>
+      <select id="sort">
+        <option value="seen">새로 올라온 순</option>
+        <option value="deadline">마감 임박 순</option>
+      </select>
+      <label><input type="checkbox" id="hideClosed" checked> 마감 지난 공고 숨기기</label>
+      <label><input type="checkbox" id="hideRead"> 읽은 공고 숨기기</label>
+    </div>
+    <div class="kw" id="kw"></div>
+    <div id="list"></div>
+  </section>
+
+  <h2>수집 사이트 상태</h2>
+  <table class="status" id="status"></table>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+
+// ---------- 저장소 (브라우저별 읽음 표시·관심 키워드) ----------
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+let readSet = new Set(store.get("gnh.read", []));
+let keywords = store.get("gnh.keywords", null) ?? [...(DATA.interest_keywords || [])];
+
+// ---------- 날짜 ----------
+const TODAY = DATA.run_date;
+const dayMs = 864e5;
+const toD = s => new Date(s + "T00:00:00+09:00");
+const diffDays = (a, b) => Math.round((toD(a) - toD(b)) / dayMs);
+const fmt = s => s ? s.slice(5).replace("-", ".") : "";
+const weekday = s => "일월화수목금토"[new Date(s + "T12:00:00Z").getUTCDay()];
+
+const notices = DATA.notices.map(n => ({
+  ...n,
+  key: n.site + "|" + n.url + "|" + n.title,
+  isNew: !n.baseline,
+  dleft: n.deadline ? diffDays(n.deadline, TODAY) : null,
+}));
+
+// 사이트별 색
+const palette = ["#1b64da","#0ca678","#e8590c","#7048e8","#d6336c","#1098ad","#5c940d","#ae3ec9","#f59f00","#495057"];
+const siteNames = [...new Set([...DATA.sites.map(s => s.site), ...notices.map(n => n.site)])];
+const siteColor = Object.fromEntries(siteNames.map((s, i) => [s, palette[i % palette.length]]));
+
+const TABS = [
+  { id: "today", label: "오늘 신규", f: n => n.isNew && n.first_seen === TODAY },
+  { id: "week",  label: "최근 7일",  f: n => n.isNew && diffDays(TODAY, n.first_seen) < 7 },
+  { id: "soon",  label: "마감 임박", f: n => n.dleft !== null && n.dleft >= 0 && n.dleft <= 7, sort: "deadline" },
+  { id: "kw",    label: "관심 키워드", f: n => keywords.some(k => n.title.toLowerCase().includes(k.toLowerCase())) },
+  { id: "all",   label: "전체",      f: () => true },
+];
+let category = "";
+let tab = location.hash.slice(1) || "today";
+if (!TABS.some(t => t.id === tab)) tab = "today";
+let limit = 100;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+function highlight(title) {
+  let h = esc(title);
+  const ks = keywords.filter(Boolean).sort((a, b) => b.length - a.length);
+  if (!ks.length) return h;
+  const re = new RegExp("(" + ks.map(k => esc(k).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "gi");
+  return h.replace(re, "<mark>$1</mark>");
+}
+
+function dBadge(n) {
+  if (n.dleft === null) return "";
+  if (n.dleft < 0) return `<span class="badge b-d closed">마감</span>`;
+  const cls = n.dleft <= 3 ? "urgent" : n.dleft <= 7 ? "soon" : "";
+  return `<span class="badge b-d ${cls}">${n.dleft === 0 ? "오늘 마감" : "D-" + n.dleft}</span>`;
+}
+
+function filtered(tabId = tab, cat = category) {
+  const t = TABS.find(x => x.id === tabId);
+  const q = $("q").value.trim().toLowerCase();
+  const site = $("siteSel").value;
+  return notices.filter(n =>
+    t.f(n) &&
+    (!cat || n.category === cat) &&
+    (!q || n.title.toLowerCase().includes(q) || n.site.toLowerCase().includes(q)) &&
+    (!site || n.site === site) &&
+    (!$("hideClosed").checked || n.dleft === null || n.dleft >= 0) &&
+    (!$("hideRead").checked || !readSet.has(n.key))
+  );
+}
+
+function renderStats() {
+  const ok = DATA.sites.filter(s => !s.error).length;
+  const bad = DATA.sites.length - ok;
+  const cnt = id => notices.filter(TABS.find(t => t.id === id).f).filter(n => n.dleft === null || n.dleft >= 0).length;
+  $("stats").innerHTML = `
+    <div class="stat accent" data-tab="today"><div class="label">오늘 새로 뜬 공고</div><div class="num">${cnt("today")}<small>건</small></div></div>
+    <div class="stat" data-tab="week"><div class="label">최근 7일 신규</div><div class="num">${cnt("week")}<small>건</small></div></div>
+    <div class="stat" data-tab="soon"><div class="label">7일 내 마감</div><div class="num">${cnt("soon")}<small>건</small></div></div>
+    <div class="stat ${bad ? "err" : ""}" data-scroll="status"><div class="label">수집 사이트${bad ? ` · 오류 ${bad}` : ""}</div><div class="num">${ok}<small>/ ${DATA.sites.length}</small></div></div>`;
+  $("stats").querySelectorAll("[data-tab]").forEach(el => el.onclick = () => setTab(el.dataset.tab));
+  $("stats").querySelector("[data-scroll]").onclick = () => $("status").scrollIntoView({ behavior: "smooth" });
+}
+
+function renderTabs() {
+  $("tabs").innerHTML = TABS.map(t =>
+    `<button class="tab" role="tab" aria-selected="${t.id === tab}" data-id="${t.id}">${t.label}<span class="c">${filtered(t.id).length}</span></button>`
+  ).join("");
+  $("tabs").querySelectorAll(".tab").forEach(b => b.onclick = () => setTab(b.dataset.id));
+}
+
+function renderCats() {
+  const cats = DATA.categories || [];
+  if (!cats.length) { $("cats").style.display = "none"; return; }
+  $("cats").innerHTML = ["", ...cats].map(c =>
+    `<button class="cat" aria-pressed="${c === category}" data-c="${esc(c)}">${c ? esc(c) : "전체"}<span class="c">${filtered(tab, c).length}</span></button>`
+  ).join("");
+  $("cats").querySelectorAll(".cat").forEach(b => b.onclick = () => {
+    category = b.dataset.c; limit = 100; renderCats(); renderTabs(); renderList();
+  });
+}
+
+function renderKw() {
+  $("kw").innerHTML = `<span style="color:var(--sub)">관심 키워드</span>` +
+    keywords.map((k, i) => `<span class="chip">${esc(k)}<button data-i="${i}" title="삭제">×</button></span>`).join("") +
+    `<input id="kwIn" placeholder="+ 키워드 추가">`;
+  $("kw").querySelectorAll("button").forEach(b => b.onclick = () => {
+    keywords.splice(+b.dataset.i, 1); store.set("gnh.keywords", keywords); renderAll();
+  });
+  $("kwIn").onkeydown = e => {
+    if (e.key === "Enter" && e.target.value.trim()) {
+      keywords.push(e.target.value.trim()); store.set("gnh.keywords", keywords); renderAll();
+      $("kwIn").focus();
+    }
+  };
+}
+
+function itemHtml(n) {
+  return `<li class="item ${readSet.has(n.key) ? "read" : ""}">
+    <span class="site" style="background:${siteColor[n.site]}1a;color:${siteColor[n.site]}" title="${esc(n.site)}">${esc(n.site)}</span>
+    <div class="body">
+      <a class="title" href="${esc(n.url)}" target="_blank" rel="noopener" data-key="${esc(n.key)}">${highlight(n.title)}</a>
+      <div class="meta">
+        ${n.isNew && n.first_seen === TODAY ? `<span class="badge b-new">NEW</span>` : ""}
+        ${dBadge(n)}
+        ${n.posted_date ? `<span>게시 ${fmt(n.posted_date)}</span>` : ""}
+        ${n.deadline ? `<span>마감 ${fmt(n.deadline)}</span>` : ""}
+        <span class="hide-m">발견 ${fmt(n.first_seen)}</span>
+      </div>
+    </div></li>`;
+}
+
+function renderList() {
+  const t = TABS.find(x => x.id === tab);
+  const sortBy = $("sort").value === "deadline" || t.sort === "deadline" ? "deadline" : "seen";
+  let rows = filtered();
+  if (sortBy === "deadline") {
+    rows.sort((a, b) => (a.deadline || "9999").localeCompare(b.deadline || "9999"));
+  } else {
+    rows.sort((a, b) => b.first_seen.localeCompare(a.first_seen) || (b.posted_date || "").localeCompare(a.posted_date || ""));
+  }
+  if (!rows.length) {
+    const msg = tab === "today" ? "오늘 새로 올라온 공고가 없습니다." :
+                tab === "kw" && !keywords.length ? "위에 관심 키워드를 추가해 보세요." : "조건에 맞는 공고가 없습니다.";
+    $("list").innerHTML = `<div class="empty">${msg}</div>`;
+    return;
+  }
+  const shown = rows.slice(0, limit);
+  let html = "";
+  if (sortBy === "seen" && tab !== "all") {
+    let cur = null;
+    for (const n of shown) {
+      if (n.first_seen !== cur) {
+        if (cur) html += "</ul>";
+        cur = n.first_seen;
+        const label = cur === TODAY ? "오늘" : diffDays(TODAY, cur) === 1 ? "어제" : "";
+        html += `<div class="day">${fmt(cur)} (${weekday(cur)}) ${label}</div><ul class="list">`;
+      }
+      html += itemHtml(n);
+    }
+    html += "</ul>";
+  } else {
+    html = `<ul class="list">${shown.map(itemHtml).join("")}</ul>`;
+  }
+  if (rows.length > limit) html += `<button class="more" id="more">${rows.length - limit}건 더 보기</button>`;
+  $("list").innerHTML = html;
+  if ($("more")) $("more").onclick = () => { limit += 200; renderList(); };
+  $("list").querySelectorAll("a.title").forEach(a => a.addEventListener("click", () => {
+    readSet.add(a.dataset.key); store.set("gnh.read", [...readSet].slice(-3000));
+    a.closest(".item").classList.add("read");
+  }));
+}
+
+function renderStatus() {
+  const order = DATA.categories || [];
+  const rows = [...DATA.sites].sort((a, b) => (!!b.error - !!a.error) || (order.indexOf(a.category) - order.indexOf(b.category)) || a.site.localeCompare(b.site));
+  $("status").innerHTML = `<tr><th class="hide-m">구분</th><th>사이트</th><th>상태</th><th class="hide-m">마지막 성공</th><th>확인 건수</th><th>오늘 신규</th></tr>` +
+    rows.map(s => `<tr>
+      <td class="hide-m" style="color:var(--sub)">${esc(s.category || "")}</td>
+      <td><a href="${esc(s.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(s.site)}</a>
+        ${s.error ? `<div class="errmsg">${esc(s.error)}</div>` : ""}</td>
+      <td>${s.error ? `<span class="bad">오류</span>` : `<span class="ok">정상</span>`}</td>
+      <td class="hide-m">${s.last_success ? esc(s.last_success.slice(0, 16).replace("T", " ")) : "-"}</td>
+      <td>${s.last_count ?? 0}</td><td>${s.new_count ?? 0}</td></tr>`).join("");
+}
+
+function setTab(id) { tab = id; limit = 100; history.replaceState(null, "", "#" + id); renderTabs(); renderCats(); renderList(); }
+function renderAll() { renderStats(); renderTabs(); renderCats(); renderKw(); renderList(); }
+
+// 초기화
+$("updated").textContent = `마지막 업데이트 ${DATA.generated_at.slice(0, 16).replace("T", " ")} · 매일 자동 수집`;
+$("siteSel").innerHTML += siteNames.map(s => `<option>${esc(s)}</option>`).join("");
+["q", "siteSel", "sort", "hideClosed", "hideRead"].forEach(id =>
+  $(id).addEventListener(id === "q" ? "input" : "change", () => { limit = 100; renderTabs(); renderCats(); renderList(); }));
+renderAll();
+renderStatus();
+</script>
+</body>
+</html>

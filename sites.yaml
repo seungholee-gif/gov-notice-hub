@@ -1,0 +1,319 @@
+# ─────────────────────────────────────────────────────────────
+#  정부지원과제 공고 모음 — 사이트 목록 (구글시트와 같은 순서·구분, 38곳)
+#
+#  ✅ = 공고 목록 주소를 확인함
+#  ⚠️ = 목록 주소를 확정하지 못해 홈페이지/추정 주소로 넣음
+#        → 첫 실행 후 `python hub.py check` 결과를 보고 고치면 됩니다
+#  ⛔ = 화면을 자바스크립트로 그리는 사이트라 이 방식으로는 수집 불가 (enabled: false)
+#
+#  category(구분)는 대시보드에서 필터로 쓰입니다.
+#    통합포털  : 여러 기관 공고를 한곳에 모아 보여주는 사이트
+#    정부부처  : 부처 홈페이지의 사업공고
+#    R&D기관  : 연구개발 과제를 공고·관리하는 전문기관
+#    의료·바이오: 의료기기·바이오 분야 전문 기관
+#    지원기관  : 그 밖의 지역·창업·산업 지원기관
+# ─────────────────────────────────────────────────────────────
+
+title: 정부지원과제 공고 모음
+
+# 대시보드에 보이는 구분 버튼 순서
+category_order: [통합포털, 정부부처, R&D기관, 의료·바이오, 지원기관]
+
+interest_keywords:
+  - 의료기기
+  - 바이오
+  - 디지털헬스
+  - R&D
+  - AI
+
+exclude_keywords:
+  - 선정결과
+  - 결과 발표
+  - 결과발표
+  - 합격자
+  - 채용
+  - 입찰결과
+  - 선정 결과
+  - 결과 공고
+  - 결과 안내
+
+sites:
+
+  # ═══════════ 통합포털 ═══════════
+  - name: 기업마당
+    category: 통합포털
+    url: https://www.bizinfo.go.kr/sii/siia/selectSIIA200View.do
+    selectors:
+      item: tbody tr
+      title: td.txt_l a
+
+  - name: 벤처창업경영연구소    # 창업/스타트업 지원사업 공고 정리 게시판 (EUC-KR)
+    category: 통합포털
+    url: https://www.venturevalley.co.kr/jbcgi/board/?p=list&code=board5
+    encoding: euc-kr
+
+  - name: K-Startup    # 창업지원포털 모집중 사업공고
+    category: 통합포털
+    url: https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do
+    selectors:
+      item: li:has(a[href*=go_view])
+      title: p.tit
+      date: .bottom
+    link_template: /web/contents/bizpbanc-ongoing.do?schM=view&pbancSn={0}
+
+  - name: 조달청 나라장터    # ⛔ 자바스크립트 앱 → 공공데이터포털 '입찰공고정보서비스' API 필요
+    category: 통합포털
+    url: https://www.g2b.go.kr/
+    enabled: false
+
+  - name: 국가과학기술지식정보서비스
+    category: 통합포털
+    url: https://www.ntis.go.kr/rndgate/eg/un/ra/mng.do
+
+  - name: 범부처통합연구지원시스템
+    category: 통합포털
+    url: https://www.iris.go.kr/contents/retrieveBsnsAncmBtinSituListView.do
+    selectors:
+      item: li:has(strong.title)
+      title: strong.title a
+    link_template: /contents/retrieveBsnsAncmView.do?ancmId={0}&ancmPrg={1}
+
+  - name: THE VC 지원사업    # ⛔ 자바스크립트 앱
+    category: 통합포털
+    url: https://thevc.kr/grants
+    enabled: false
+
+
+  # ═══════════ 정부부처 ═══════════
+  - name: 보건복지부
+    category: 정부부처
+    url:
+    - https://www.mohw.go.kr/board.es?mid=a10501010100&bid=0003
+    - https://www.mohw.go.kr/board.es?mid=a10502000000&bid=0025
+    include_keywords:
+    - 공고
+    - 모집
+    - 공모
+    - 지원사업
+
+  - name: 과학기술정보통신부
+    category: 정부부처
+    url: https://www.msit.go.kr/bbs/list.do?sCode=user&mPid=121&mId=311
+    selectors:
+      item: div.board_list div.toggle
+      title: p.title
+
+  - name: 식품의약품안전처
+    category: 정부부처
+    type: rss
+    url: http://www.mfds.go.kr/www/rss/brd.do?brdId=ntc0004
+    include_keywords:
+    - 공모
+    - 모집
+    - 연구개발
+    - 지원사업
+    - R&D
+
+  - name: 산업통상부
+    category: 정부부처
+    url: https://www.motir.go.kr/kor/article/ATCL2826a2625
+
+  - name: 중소벤처기업부
+    category: 정부부처
+    url: https://www.mss.go.kr/site/smba/ex/bbs/List.do?cbIdx=310
+    selectors:
+      item: tbody tr
+      title: td.subject a.pc-detail
+    link_template: /site/smba/ex/bbs/View.do?cbIdx={0}&bcIdx={1}&parentSeq={3}
+
+
+  # ═══════════ R&D기관 ═══════════
+  - name: 정보통신산업진흥원
+    category: R&D기관
+    url: https://www.nipa.kr/home/2-2
+    selectors:
+      item: tbody tr
+      title: td.tl a
+
+  - name: 한국산업기술진흥원
+    category: R&D기관
+    url: https://www.kiat.or.kr/front/user/main.do
+    selectors:
+      item: a[href*="mainContentsGo('90'"]
+      title: p.tit
+      date: span.data
+    link_template: /front/board/boardContentsView.do?board_id={0}&MenuId=b159c9dac684471b87256f1e25404f5e&contents_id={1}
+
+  - name: 정보통신기획평가원    # ⛔ 사업공고를 IRIS에서 끌어와 보여줌 → 범부처통합연구지원시스템에서 수집됨
+    category: R&D기관
+    url: https://www.iitp.kr/web/lay1/program/S1T44C51/iris/list.do
+    enabled: false
+
+  - name: 식품의약품안전평가원
+    category: R&D기관
+    url: https://www.nifds.go.kr/brd/m_20/list.do
+    include_keywords:
+    - 공모
+    - 공고
+    - 모집
+
+  - name: 중소기업기술개발사업 종합관리시스템
+    category: R&D기관
+    url: https://www.smtech.go.kr/front/ifg/no/notice02_list.do
+
+  - name: 과학기술사업화진흥원
+    category: R&D기관
+    url: https://www.compa.re.kr/
+    include_keywords:
+    - 공고
+    - 모집
+    - 공모
+
+  - name: 한국연구재단
+    category: R&D기관
+    url: https://www.nrf.re.kr/
+    selectors:
+      item: li.news-item
+      title: a.news-link
+
+  - name: 한국산업기술기획평가원    # 공지사항
+    category: R&D기관
+    url: https://www.keit.re.kr/board.es?mid=a10301010000&bid=0009
+    include_keywords: [공고, 모집, 공모, 설명회]
+
+  - name: 산업기술 R&D 디지털 플랫폼(SROME)    # KEIT 과제공고
+    category: R&D기관
+    url: https://srome.keit.re.kr/srome/biz/perform/opnnPrpsl/retrieveTaskAnncmListView.do?prgmId=XPG201040000
+    selectors:
+      item: .table_box_detail
+      title: span.title
+      date: .info
+    link_template: /srome/biz/perform/opnnPrpsl/retrieveTaskAnncmInfoView.do?ancmId={0}&bsnsYy={1}&prgmId=XPG201040000
+
+  - name: 중소기업기술정보진흥원    # 공지사항
+    category: R&D기관
+    url: https://www.tipa.or.kr/s040101
+
+  - name: K-PASS    # KIAT 과제관리시스템 사업공고
+    category: R&D기관
+    url: https://www.k-pass.kr/notice/ancList.do
+    selectors:
+      item: tbody tr
+      title: td.subject span
+    link_template: /notice/ancView.do?ancId={0}&gubun={1}
+
+
+  # ═══════════ 의료·바이오 ═══════════
+  - name: 의료기기산업 종합정보시스템
+    category: 의료·바이오
+    url: https://www.khidi.or.kr/mdtis
+    include_keywords:
+    - 모집
+    - 공고
+    - 지원
+    - 안내
+
+  - name: 원주의료기기산업진흥원
+    category: 의료·바이오
+    url: https://www.wmit.or.kr/main.do
+    include_keywords:
+    - 모집
+    - 공고
+    - 지원
+
+  - name: 바이오인
+    category: 의료·바이오
+    url: https://www.bioin.or.kr/index.do
+    include_keywords:
+    - 모집
+    - 공고
+    - 지원
+    - 공모
+
+  - name: 서울바이오허브
+    category: 의료·바이오
+    url: https://www.seoulbiohub.kr/front/supportManageReq/supportManageListPage.do
+    selectors:
+      item: a.board-program-link
+      title: .back p.heading
+      date: p.date
+    link_template: /front/supportManageReq/supportManageView.do?seq={0}&gubun={1}
+
+
+  # ═══════════ 지원기관 ═══════════
+  - name: 서울경제진흥원
+    category: 지원기관
+    url: https://www.sba.seoul.kr/
+    include_keywords:
+    - 모집
+    - 공고
+
+  - name: 스타트업 인포
+    category: 지원기관
+    url: https://startupinfo.net/
+
+  - name: 한국조달연구원
+    category: 지원기관
+    url: https://www.kip.re.kr/board/list/b208
+
+  - name: 한국지능정보사회진흥원    # 공지사항 + 입찰공고
+    category: 지원기관
+    url:
+    - https://www.nia.or.kr/site/nia_kor/ex/bbs/List.do?cbIdx=99835
+    - https://www.nia.or.kr/site/nia_kor/ex/bbs/List.do?cbIdx=78336
+    selectors:
+      item: li:has(a[onclick*=doBbsFView])
+      title: span.subject
+      date: span.src
+    link_template: /site/nia_kor/ex/bbs/View.do?cbIdx={0}&bcIdx={1}&parentSeq={3}
+    include_keywords: [공고, 모집, 공모, 설명회]
+
+  - name: 한국인터넷진흥원
+    category: 지원기관
+    url:
+    - https://www.kisa.or.kr/401
+    - https://www.kisa.or.kr/403
+    include_keywords:
+    - 공고
+    - 모집
+
+  - name: DCP Bank    # ⛔ 프로그램 소개 페이지라 공고 목록이 없음
+    category: 지원기관
+    url: https://scaleuptips.or.kr/page/dcp-bank
+    enabled: false
+
+  - name: 이벤터스    # ⛔ 행사 플랫폼, 자바스크립트 앱
+    category: 지원기관
+    url: https://event-us.kr/
+    enabled: false
+
+  - name: 인공지능산업융합사업단
+    category: 지원기관
+    type: json
+    url: https://aidc.atops.or.kr/api/v1/csp/announcement/meta?page=1&size=20&status=&sort=createdAt,desc
+    json:
+      items: content
+      title: title
+      posted: startDate
+      deadline: endDate
+      link: https://aidc.atops.or.kr/announcements
+
+  - name: 한국인공지능협회    # ⛔ 목록을 외부 데이터 서비스에서 불러오고 회원사 외 열람 제한
+    category: 지원기관
+    url: https://report.koraia.org/biz
+    enabled: false
+
+  - name: 데이터바우처사업관리시스템    # PMS는 로그인 화면뿐이라 운영기관(한국데이터산업진흥원) 공지사항을 읽음
+    category: 지원기관
+    url: https://www.kdata.or.kr/kr/board/notice_01/boardList.do
+    selectors:
+      item: li[onclick*=fnLinkView]
+      title: p.tit
+      date: p.date
+    link_template: /kr/board/notice_01/boardView.do?bbsIdx={0}
+    verify_ssl: false     # 사이트 인증서 설정이 불완전해 검사 생략 (공개 목록만 읽음)
+
+  - name: TIPS 프로그램    # ⛔ 사이트 개편으로 엑셀 주소 없어짐, 새 게시판은 로그인 정보로 불러옴 (TIPS 공고는 K-Startup·중기부에도 올라옴)
+    category: 지원기관
+    url: https://jointips.or.kr/contents/news/partner
+    enabled: false
